@@ -1,0 +1,16 @@
+/* Global styles. Component styles live next to each component. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #f5f7fa;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0f141c;
+  }
+}

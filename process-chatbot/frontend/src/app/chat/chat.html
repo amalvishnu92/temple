@@ -1,0 +1,77 @@
+<main class="chat">
+  <header class="chat__header">
+    <div>
+      <h1>Process Assistant</h1>
+      <p class="chat__subtitle">Ask about INPUT and OUTPUT process configurations.</p>
+    </div>
+    @if (messages().length > 0) {
+      <button type="button" class="ghost" (click)="reset()">New chat</button>
+    }
+  </header>
+
+  <section class="thread" aria-live="polite">
+    @if (messages().length === 0) {
+      <div class="empty">
+        <p>Try one of these:</p>
+        <div class="examples">
+          @for (example of examples; track example) {
+            <button type="button" class="chip" (click)="send(example)">{{ example }}</button>
+          }
+        </div>
+      </div>
+    }
+
+    @for (message of messages(); track $index) {
+      <article class="bubble" [class.bubble--user]="message.role === 'user'" [class.bubble--error]="message.error">
+        <p>{{ message.content }}</p>
+
+        @if (message.result) {
+          @if (message.result.criteria) {
+            <p class="criteria">Filters: {{ message.result.criteria }}</p>
+          }
+          @if (message.result.rows.length > 0) {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    @for (column of message.result.columns; track column) {
+                      <th scope="col">{{ label(column) }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of message.result.rows; track $index) {
+                    <tr>
+                      @for (column of message.result.columns; track column) {
+                        <td>{{ row[column] ?? '—' }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      </article>
+    }
+
+    @if (loading()) {
+      <article class="bubble bubble--typing" aria-label="Assistant is typing">
+        <span></span><span></span><span></span>
+      </article>
+    }
+  </section>
+
+  <form class="composer" (ngSubmit)="send()">
+    <input
+      name="question"
+      type="text"
+      placeholder="Ask about processes…"
+      maxlength="2000"
+      autocomplete="off"
+      [(ngModel)]="question"
+      [disabled]="loading()"
+    />
+    <button type="submit" [disabled]="loading() || !question.trim()">Send</button>
+  </form>
+</main>

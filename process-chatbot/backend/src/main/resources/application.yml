@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/processdb}
+    username: ${DB_USER:chatbot_ro}
+    password: ${DB_PASSWORD:change-me}
+    hikari:
+      read-only: true
+      # Every pooled connection is read-only and cannot run long queries.
+      connection-init-sql: "SET default_transaction_read_only = on; SET statement_timeout = '5s'"
+
+llm:
+  base-url: ${LLM_BASE_URL:https://api.anthropic.com}
+  api-key: ${ANTHROPIC_API_KEY:}
+  model: ${LLM_MODEL:claude-sonnet-5-5}
+  max-tokens: 1024
+  max-tool-rounds: 5
+
+cors:
+  allowed-origins: http://localhost:4200
